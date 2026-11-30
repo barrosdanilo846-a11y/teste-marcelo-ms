@@ -1,3 +1,23 @@
+document.getElementById('formulario').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const formData = new FormData(e.target);
+  const data = Object.fromEntries(formData.entries());
+
+  const response = await fetch('/api/agendamentos', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(data),
+  });
+
+  if (response.ok) {
+    alert('Agendamento salvo com sucesso!');
+    // Aqui você pode adicionar lógica para atualizar a lista de agendamentos, se necessário
+  } else {
+    alert('Erro ao salvar agendamento.');
+  }
+});
 const STORAGE_KEYS = {
   draft: 'baseForte.bookingDraft',
   requests: 'baseForte.bookingRequests',

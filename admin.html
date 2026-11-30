@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101210">
+    <title>Admin | Base Forte</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <header>
+        <h1>Administração de Agendamentos</h1>
+    </header>
+    <main>
+        <script>
+            const password = prompt("Digite a senha:");
+            if (password !== "baseforte123") {
+                alert("Senha incorreta!");
+                window.location.href = "index.html"; // Redireciona para a página inicial
+            } else {
+                fetch('/api/agendamentos')
+                    .then(response => response.json())
+                    .then(data => {
+                        const table = document.createElement('table');
+                        table.innerHTML = `
+                            <tr>
+                                <th>Nome</th>
+                                <th>Modalidade</th>
+                                <th>Tipo de Aula</th>
+                                <th>Dia Preferido</th>
+                                <th>Mensagem</th>
+                                <th>Data</th>
+                                <th>Ação</th>
+                            </tr>
+                        `;
+                        data.forEach(item => {
+                            const row = document.createElement('tr');
+                            row.innerHTML = `
+                                <td>${item.nome}</td>
+                                <td>${item.modalidade}</td>
+                                <td>${item.tipoAula}</td>
+                                <td>${item.diaPreferido}</td>
+                                <td>${item.mensagem}</td>
+                                <td>${item.data}</td>
+                                <td><a href="https://wa.me/?text=Confirmo%20a%20aula%20experimental%20com%20${item.nome}" class="button-green">WhatsApp</a></td>
+                            `;
+                            table.appendChild(row);
+                        });
+                        document.body.appendChild(table);
+                    })
+                    .catch(error => console.error('Erro ao buscar agendamentos:', error));
+            }
+        </script>
+    </main>
+</body>
+</html>
