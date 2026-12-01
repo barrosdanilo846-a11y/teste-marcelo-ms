@@ -318,6 +318,15 @@
         </select>
       </div>
       <div class="filter-group">
+        <label for="filtro-horario">Horário Preferido</label>
+        <select id="filtro-horario" onchange="filtrarAgendamentos()">
+          <option value="">Todos os horários</option>
+          <option value="Manhã">Manhã</option>
+          <option value="Tarde">Tarde</option>
+          <option value="Noite">Noite</option>
+        </select>
+      </div>
+      <div class="filter-group">
         <label for="filtro-dia">Dia Preferido</label>
         <input type="date" id="filtro-dia" onchange="filtrarAgendamentos()">
       </div>
@@ -352,6 +361,7 @@
       document.getElementById('filtro-busca').value = '';
       document.getElementById('filtro-modalidade').value = '';
       document.getElementById('filtro-tipo').value = '';
+      document.getElementById('filtro-horario').value = '';
       document.getElementById('filtro-dia').value = '';
       filtrarAgendamentos();
     }
@@ -360,6 +370,7 @@
       const termo = document.getElementById('filtro-busca').value.toLowerCase();
       const modalidade = document.getElementById('filtro-modalidade').value;
       const tipo = document.getElementById('filtro-tipo').value;
+      const horario = document.getElementById('filtro-horario').value;
       const dia = document.getElementById('filtro-dia').value;
 
       const filtrados = todosAgendamentos.filter(item => {
@@ -372,9 +383,11 @@
         const itemTipo = (item.tipo_aula || '').toLowerCase();
         const matchTipo = !tipo || itemTipo === tipo.toLowerCase();
 
+        const matchHorario = !horario || (item.horario_preferido || '').toLowerCase() === horario.toLowerCase();
+
         const matchDia = !dia || (item.dia_preferido || '') === dia;
 
-        return matchTermo && matchModalidade && matchTipo && matchDia;
+        return matchTermo && matchModalidade && matchTipo && matchHorario && matchDia;
       });
 
       document.getElementById('contador-total').textContent = todosAgendamentos.length;

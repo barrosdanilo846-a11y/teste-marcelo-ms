@@ -17,13 +17,17 @@ const mimeTypes = {
 
 async function supabaseFetch(endpoint, options = {}) {
   const url = `${SUPABASE_URL}/rest/v1${endpoint}`;
+  
   const headers = {
     'apikey': SUPABASE_KEY,
-    'Authorization': `Bearer ${SUPABASE_KEY}`,
     'Content-Type': 'application/json',
     'Prefer': 'return=representation',
     ...(options.headers || {})
   };
+
+  if (!SUPABASE_KEY.startsWith('sb_secret_')) {
+    headers['Authorization'] = `Bearer ${SUPABASE_KEY}`;
+  }
 
   const response = await fetch(url, {
     ...options,
@@ -80,12 +84,16 @@ const server = http.createServer(async (req, res) => {
           return res.end(JSON.stringify({ success: true, data: result }));
         } catch (err) {
           console.error('Erro ao inserir agendamento:', err.message);
-          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
           return res.end(JSON.stringify({ error: err.message }));
         }
       });
       return;
     }
+
+    // Caso algum outro método seja chamado em /api/agendamentos
+    res.writeHead(405, { 'Content-Type': 'application/json; charset=utf-8' });
+    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
   }
 
   // Segundo: trate as rotas /admin e /admin.html entregando o arquivo admin.html.
@@ -93,8 +101,8 @@ const server = http.createServer(async (req, res) => {
     const filePath = path.join(__dirname, 'admin.html');
     fs.readFile(filePath, (err, content) => {
       if (err) {
-        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-        return res.end('Arquivo não encontrado');
+        res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+        return res.end(JSON.stringify({ error: 'Arquivo não encontrado' }));
       }
       res.writeHead(200, { 'Content-Type': mimeTypes['.html'] });
       res.end(content);
@@ -108,8 +116,8 @@ const server = http.createServer(async (req, res) => {
     const filePath = path.join(__dirname, targetFile);
     fs.readFile(filePath, (err, content) => {
       if (err) {
-        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-        return res.end('Arquivo não encontrado');
+        res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+        return res.end(JSON.stringify({ error: 'Arquivo não encontrado' }));
       }
       res.writeHead(200, { 'Content-Type': mimeTypes['.html'] });
       res.end(content);
@@ -124,8 +132,8 @@ const server = http.createServer(async (req, res) => {
 
   fs.readFile(filePath, (err, content) => {
     if (err) {
-      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-      return res.end('Arquivo não encontrado');
+      res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+      return res.end(JSON.stringify({ error: 'Arquivo não encontrado' }));
     }
     res.writeHead(200, { 'Content-Type': contentType });
     res.end(content);
@@ -135,4 +143,5 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, '0.0.0.0', () => {
   console.log('Servidor rodando na porta ' + PORT);
 });
+
 
