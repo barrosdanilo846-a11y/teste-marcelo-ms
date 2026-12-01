@@ -348,7 +348,13 @@
       const lista = document.getElementById('lista');
       lista.innerHTML = '<div class="empty-state"><h3>Buscando agendamentos do Supabase...</h3></div>';
       try {
-        const res = await fetch('/api/agendamentos');
+        const res = await fetch('https://supabase.co/rest/v1/agendamentos?select=*&order=id.desc', {
+          method: 'GET',
+          headers: {
+            'apikey': 'sb_publishable_j-IP3du4L0QLvItIf2FaMw_T5EvnOHAsb_publishable_...',
+            'Content-Type': 'application/json'
+          }
+        });
         if (!res.ok) throw new Error('Erro HTTP: ' + res.status);
         todosAgendamentos = await res.json();
         filtrarAgendamentos();
