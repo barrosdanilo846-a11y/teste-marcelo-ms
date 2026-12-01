@@ -1,6 +1,6 @@
 const SUPABASE_URL = 'https://ftwgx8oifpkvpuuctnedg.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ0d2d4b2lmcGt2cHV1Y3RuZWRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNDc0NjEsImV4cCI6MjExMTcyMzQ2MX0.Axzzm7NwlnP8LiIFUIv36-MGp_biUfjj8mYHn_kkm6o';
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const supabaseCliente = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 let todosAgendamentos = [];
 
@@ -8,7 +8,7 @@ async function carregarAgendamentos() {
   const lista = document.getElementById('lista');
   lista.innerHTML = '<div class="empty-state"><h3>Buscando agendamentos...</h3></div>';
   try {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseCliente
       .from('agendamentos')
       .select('*');
     if (error) throw error;
