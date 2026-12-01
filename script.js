@@ -2,7 +2,6 @@ const SUPABASE_URL = 'https://ftwgxoifpkvpuuctnedg.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ0d2d4b2lmcGt2cHV1Y3RuZWRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNDc0NjEsImV4cCI6MjExMTcyMzQ2MX0.Axzzm7NwlnP8LiIFUIv36-MGp_biUfjj8mYHn_kkm6o';
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-
 const STORAGE_KEYS = {
   draft: 'baseForte.bookingDraft',
   requests: 'baseForte.bookingRequests',
@@ -116,11 +115,15 @@ bookingForm.addEventListener('submit', async (event) => {
   };
 
   try {
-    const { error } = await supabaseClient
-      .from('agendamentos')
-      .insert([request]);
+    const res = await fetch('/api/agendamentos', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(request)
+    });
 
-    if (!error) {
+    if (res.ok) {
       if (successBanner) successBanner.style.display = 'flex';
       if (formFeedback) formFeedback.textContent = '';
       localStorage.removeItem(STORAGE_KEYS.draft);
@@ -128,10 +131,11 @@ bookingForm.addEventListener('submit', async (event) => {
       selectClassType('grupo');
       window.scrollTo({ top: document.querySelector('#agendar').offsetTop - 20, behavior: 'smooth' });
     } else {
-      if (formFeedback) formFeedback.textContent = 'Erro ao enviar agendamento: ' + error.message;
+      const errText = await res.text().catch(() => '');
+      if (formFeedback) formFeedback.textContent = 'Erro ao enviar agendamento: ' + (errText || res.statusText);
     }
   } catch (err) {
-    if (formFeedback) formFeedback.textContent = 'Erro de conexão com o Supabase: ' + err.message;
+    if (formFeedback) formFeedback.textContent = 'Erro de conexão com o servidor: ' + err.message;
   }
 });
 
