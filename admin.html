@@ -22,13 +22,35 @@
       margin-bottom: 24px;
     }
     h1 { margin: 0; font-size: 1.5rem; color: #facc15; text-transform: uppercase; }
-    button.refresh {
-      background: #262626;
-      color: #fff;
-      border: 1px solid #404040;
-      padding: 8px 14px;
+    button {
+      background: #facc15;
+      color: #000;
+      font-weight: 700;
+      border: none;
+      padding: 10px 16px;
       border-radius: 6px;
       cursor: pointer;
+    }
+    button.refresh { background: #262626; color: #fff; border: 1px solid #404040; }
+    .login-box {
+      max-width: 360px;
+      margin: 60px auto;
+      background: #171717;
+      border: 1px solid #262626;
+      padding: 24px;
+      border-radius: 12px;
+      text-align: center;
+    }
+    .login-box input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      margin: 16px 0;
+      border-radius: 8px;
+      border: 1px solid #404040;
+      background: #0d0d0d;
+      color: #fff;
+      font-size: 1rem;
     }
     .grid { display: grid; gap: 16px; }
     .card {
@@ -73,7 +95,15 @@
   </style>
 </head>
 <body>
-  <div class="container">
+  <div id="tela-login" class="login-box">
+    <h2>Painel Base Forte</h2>
+    <p style="color:#a3a3a3;font-size:0.9rem;">Digite a senha de acesso</p>
+    <input type="password" id="campo-senha" placeholder="Senha..." />
+    <button onclick="entrar()" style="width:100%;">Entrar</button>
+    <p id="erro-senha" style="color:#ef4444;font-size:0.85rem;display:none;margin-top:10px;">Senha incorreta</p>
+  </div>
+
+  <div id="tela-painel" class="container" style="display:none;">
     <header>
       <h1>Base Forte • Agendamentos</h1>
       <button class="refresh" onclick="carregar()">Atualizar</button>
@@ -82,46 +112,59 @@
   </div>
 
   <script>
-    const senha = prompt('Digite a senha do painel:');
-    if (senha !== 'baseforte123') {
-      document.body.innerHTML = '<h2 style="text-align:center;margin-top:50px;">Acesso negado</h2>';
-      throw new Error('Senha incorreta');
+    function entrar() {
+      const val = document.getElementById('campo-senha').value;
+      if (val === 'baseforte123') {
+        document.getElementById('tela-login').style.display = 'none';
+        document.getElementById('tela-painel').style.display = 'block';
+        carregar();
+      } else {
+        document.getElementById('erro-senha').style.display = 'block';
+      }
     }
+
+    document.getElementById('campo-senha').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') entrar();
+    });
 
     async function carregar() {
-      const res = await fetch('/api/agendamentos');
-      const dados = await res.json();
       const lista = document.getElementById('lista');
+      lista.innerHTML = '<p style="color:#a3a3a3;">Buscando dados...</p>';
+      try {
+        const res = await fetch('/api/agendamentos');
+        if (!res.ok) throw new Error('Erro HTTP: ' + res.status);
+        const dados = await res.json();
 
-      if (!dados.length) {
-        lista.innerHTML = '<p style="color:#a3a3a3;">Nenhum agendamento encontrado ainda.</p>';
-        return;
+        if (!dados.length) {
+          lista.innerHTML = '<p style="color:#a3a3a3;">Nenhum agendamento encontrado no banco ainda.</p>';
+          return;
+        }
+
+        lista.innerHTML = dados.map(item => {
+          const foneLimpo = (item.whatsapp || '').replace(/\D/g, '');
+          const msgWhats = encodeURIComponent(
+            Olá ${item.nome}! Aqui é da Academia Base Forte. Recebemos seu pedido de aula (${item.modalidade || 'treino'}) para ${item.dia_preferido || 'esta semana'}. Podemos confirmar?
+          );
+          return `
+            <div class="card">
+              <div class="card-top">
+                <span class="nome">${item.nome || 'Sem nome'}</span>
+                <span class="badge">${item.modalidade || 'Geral'} • ${item.tipo_aula || 'Aula'}</span>
+              </div>
+              <div class="info">
+                <div><strong>WhatsApp:</strong> ${item.whatsapp || '-'}</div>
+                <div><strong>Dia preferido:</strong> ${item.dia_preferido || '-'}</div>
+                <div><strong>Mensagem:</strong> ${item.mensagem || 'Nenhuma observação'}</div>
+                <div><strong>Data do pedido:</strong> ${item.criado_em || '-'}</div>
+              </div>
+              ${foneLimpo ? <a class="btn-whats" href="https://wa.me{foneLimpo}?text=${msgWhats}" target="_blank">Chamar no WhatsApp</a> : ''}
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        lista.innerHTML = '<p style="color:#ef4444;">Falha ao carregar: ' + err.message + '</p>';
       }
-
-      lista.innerHTML = dados.map(item => {
-        const foneLimpo = (item.whatsapp || '').replace(/\D/g, '');
-        const msgWhats = encodeURIComponent(
-          Olá ${item.nome}! Aqui é da Academia Base Forte. Recebemos seu pedido de aula (${item.modalidade || 'treino'}) para ${item.dia_preferido || 'esta semana'}. Podemos confirmar?
-        );
-        return `
-          <div class="card">
-            <div class="card-top">
-              <span class="nome">${item.nome || 'Sem nome'}</span>
-              <span class="badge">${item.modalidade || 'Geral'} • ${item.tipo_aula || 'Aula'}</span>
-            </div>
-            <div class="info">
-              <div><strong>WhatsApp:</strong> ${item.whatsapp || '-'}</div>
-              <div><strong>Dia preferido:</strong> ${item.dia_preferido || '-'}</div>
-              <div><strong>Mensagem:</strong> ${item.mensagem || 'Nenhuma observação'}</div>
-              <div><strong>Data do pedido:</strong> ${item.criado_em || '-'}</div>
-            </div>
-            ${foneLimpo ? <a class="btn-whats" href="https://wa.me{foneLimpo}?text=${msgWhats}" target="_blank">Chamar no WhatsApp</a> : ''}
-          </div>
-        `;
-      }).join('');
     }
-
-    carregar();
   </script>
 </body>
 </html>
