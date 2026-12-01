@@ -96,27 +96,34 @@
           return;
         }
 
-        lista.innerHTML = dados.map(item => {
-          const foneLimpo = (item.whatsapp || '').replace(/\D/g, '');
-          const msgWhats = encodeURIComponent(
+        var html = '';
+        for (var i = 0; i < dados.length; i++) {
+          var item = dados[i];
+          var foneLimpo = (item.whatsapp || '').replace(/\D/g, '');
+          var msgWhats = encodeURIComponent(
             'Olá ' + (item.nome || '') + '! Aqui é da Academia Base Forte. Recebemos seu pedido de aula (' + (item.modalidade || 'treino') + ') para ' + (item.dia_preferido || 'esta semana') + '. Podemos confirmar?'
           );
-          return `
-            <div class="card">
-              <div class="card-top">
-                <span class="nome">${item.nome || 'Sem nome'}</span>
-                <span class="badge">${item.modalidade || 'Geral'} • ${item.tipo_aula || 'Aula'}</span>
-              </div>
-              <div class="info">
-                <div><strong>WhatsApp:</strong> ${item.whatsapp || '-'}</div>
-                <div><strong>Dia preferido:</strong> ${item.dia_preferido || '-'}</div>
-                <div><strong>Mensagem:</strong> ${item.mensagem || 'Nenhuma observação'}</div>
-                <div><strong>Data do pedido:</strong> ${item.criado_em || '-'}</div>
-              </div>
-              ${foneLimpo ? <a class="btn-whats" href="https://wa.me{foneLimpo}?text=${msgWhats}" target="_blank">Chamar no WhatsApp</a> : ''}
-            </div>
-          `;
-        }).join('');
+          
+          var whatsBtn = '';
+          if (foneLimpo) {
+            whatsBtn = '<a class="btn-whats" href="https://wa.me/' + foneLimpo + '?text=' + msgWhats + '" target="_blank">Chamar no WhatsApp</a>';
+          }
+
+          html += '<div class="card">' +
+            '<div class="card-top">' +
+              '<span class="nome">' + (item.nome || 'Sem nome') + '</span>' +
+              '<span class="badge">' + (item.modalidade || 'Geral') + ' • ' + (item.tipo_aula || 'Aula') + '</span>' +
+            '</div>' +
+            '<div class="info">' +
+              '<div><strong>WhatsApp:</strong> ' + (item.whatsapp || '-') + '</div>' +
+              '<div><strong>Dia preferido:</strong> ' + (item.dia_preferido || '-') + '</div>' +
+              '<div><strong>Mensagem:</strong> ' + (item.mensagem || 'Nenhuma observação') + '</div>' +
+              '<div><strong>Data do pedido:</strong> ' + (item.criado_em || '-') + '</div>' +
+            '</div>' +
+            whatsBtn +
+          '</div>';
+        }
+        lista.innerHTML = html;
       } catch (err) {
         lista.innerHTML = '<p style="color:#ef4444;">Erro ao carregar: ' + err.message + '</p>';
       }
