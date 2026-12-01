@@ -7,7 +7,7 @@ async function carregarAgendamentos() {
   const lista = document.getElementById('lista');
   lista.innerHTML = '<div class="empty-state"><h3>Buscando agendamentos...</h3></div>';
   try {
-    const res = await fetch('/api/agendamentos', {
+    const res = await fetch('https://teste-marcelo-ms.onrender.com/api/agendamentos', {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json'

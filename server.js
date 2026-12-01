@@ -21,6 +21,7 @@ const server = http.createServer(async (req, res) => {
 
   // Primeiro: trate as rotas da API (GET /api/agendamentos e POST /api/agendamentos) conectadas ao Supabase, sempre retornando Content-Type: application/json.
   if (pathname === '/api/agendamentos') {
+    res.setHeader('Access-Control-Allow-Origin', '*');
     if (req.method === 'GET') {
       try {
         const supaRes = await fetch(`${SUPABASE_URL}/rest/v1/agendamentos?select=*&order=id.desc`, {
