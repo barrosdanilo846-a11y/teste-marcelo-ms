@@ -1,8 +1,13 @@
+const SUPABASE_URL = 'https://supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_...';
+
+
 const STORAGE_KEYS = {
   draft: 'baseForte.bookingDraft',
   requests: 'baseForte.bookingRequests',
   classType: 'baseForte.classType'
 };
+
 
 const bookingTabs = document.querySelectorAll('.booking-tab');
 const classTypeInput = document.querySelector('#class-type');
@@ -110,10 +115,12 @@ bookingForm.addEventListener('submit', async (event) => {
   };
 
   try {
-    const res = await fetch('/api/agendamentos', {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/agendamentos`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'apikey': SUPABASE_PUBLISHABLE_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=minimal'
       },
       body: JSON.stringify(request)
     });
@@ -126,8 +133,8 @@ bookingForm.addEventListener('submit', async (event) => {
       selectClassType('grupo');
       window.scrollTo({ top: document.querySelector('#agendar').offsetTop - 20, behavior: 'smooth' });
     } else {
-      const errData = await res.json().catch(() => ({}));
-      if (formFeedback) formFeedback.textContent = 'Erro ao enviar agendamento: ' + (errData.error || res.statusText);
+      const errText = await res.text().catch(() => '');
+      if (formFeedback) formFeedback.textContent = 'Erro ao enviar agendamento: ' + (errText || res.statusText);
     }
   } catch (err) {
     if (formFeedback) formFeedback.textContent = 'Erro de conexão com o servidor: ' + err.message;
