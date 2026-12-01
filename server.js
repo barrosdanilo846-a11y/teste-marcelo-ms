@@ -3,8 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const PORT = process.env.PORT || 3000;
-const SUPABASE_URL = (process.env.SUPABASE_URL || 'https://ftwgxoinfpkvpuuctnedg.supabase.co').trim().replace(/\/+$/, '');
-const SUPABASE_KEY = (process.env.SUPABASE_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ0d2d4b2lmcGt2cHV1Y3RuZWRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNDc0NjEsImV4cCI6MjExMTcyMzQ2MX0.Axzzm7NwlnP8LiIFUIv36-MGp_biUfjj8mYHn_kkm6o').trim();
+const SUPABASE_URL = 'https://supabase.co';
+const SUPABASE_KEY = '[eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ0d2d4b2lmcGt2cHV1Y3RuZWRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNDc0NjEsImV4cCI6MjExMTcyMzQ2MX0.Axzzm7NwlnP8LiIFUIv36-MGp_biUfjj8mYHn_kkm6o]';
 
 const mimeTypes = {
   '.html': 'text/html; charset=utf-8',
@@ -28,7 +28,7 @@ const server = http.createServer(async (req, res) => {
           method: 'GET',
           headers: {
             'apikey': SUPABASE_KEY,
-            'Authorization': `Bearer ${SUPABASE_KEY}`,
+            'Authorization': 'Bearer ' + SUPABASE_KEY,
             'Content-Type': 'application/json'
           }
         });
@@ -42,7 +42,7 @@ const server = http.createServer(async (req, res) => {
       } catch (err) {
         console.error('Erro ao buscar agendamentos:', err.message, err.cause);
         res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
-        return res.end(JSON.stringify({ error: err.message, detalhe: err.cause ? err.cause.message : '' }));
+        return res.end(JSON.stringify({ error: err.message, cause: err.cause, detalhe: err.cause ? err.cause.message : '' }));
       }
     }
 
@@ -66,7 +66,7 @@ const server = http.createServer(async (req, res) => {
             method: 'POST',
             headers: {
               'apikey': SUPABASE_KEY,
-              'Authorization': `Bearer ${SUPABASE_KEY}`,
+              'Authorization': 'Bearer ' + SUPABASE_KEY,
               'Content-Type': 'application/json',
               'Prefer': 'return=minimal'
             },
@@ -82,7 +82,7 @@ const server = http.createServer(async (req, res) => {
         } catch (err) {
           console.error('Erro ao inserir agendamento:', err.message, err.cause);
           res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
-          return res.end(JSON.stringify({ error: err.message, detalhe: err.cause ? err.cause.message : '' }));
+          return res.end(JSON.stringify({ error: err.message, cause: err.cause, detalhe: err.cause ? err.cause.message : '' }));
         }
       });
       return;
