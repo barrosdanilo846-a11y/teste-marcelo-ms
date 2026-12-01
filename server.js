@@ -4,7 +4,7 @@ const path = require('node:path');
 
 const PORT = process.env.PORT || 3000;
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://supabase.co';
-const SUPABASE_KEY = process.env.SUPABASE_KEY || '';
+const SUPABASE_KEY = process.env.SUPABASE_KEY || 'sb_secret_...';
 
 const mimeTypes = {
   '.html': 'text/html; charset=utf-8',
