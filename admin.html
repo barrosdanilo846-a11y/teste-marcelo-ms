@@ -1,135 +1,449 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin | Base Forte</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Admin • Base Forte</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body {
-      background: #0d0d0d;
-      color: #f5f5f5;
-      font-family: system-ui, -apple-system, sans-serif;
-      margin: 0;
-      padding: 20px;
+    :root {
+      --bg: #0d100e;
+      --surface: #171c18;
+      --surface-hover: #1f2620;
+      --gold: #c9a45c;
+      --gold-light: #dfbc73;
+      --ink: #f3f3ec;
+      --muted: #aeb5bd;
+      --line: rgba(201, 164, 92, 0.2);
+      --green: #22c55e;
+      --green-dark: #052e16;
     }
-    .container { max-width: 900px; margin: 0 auto; }
+    * { box-sizing: border-box; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "DM Sans", sans-serif;
+      margin: 0;
+      padding: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+    
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid #262626;
+      border-bottom: 1px solid var(--line);
       padding-bottom: 16px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-    h1 { margin: 0; font-size: 1.5rem; color: #facc15; text-transform: uppercase; }
-    button.refresh {
-      background: #facc15;
-      color: #000;
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      background: var(--gold);
+      color: #121512;
+      font-family: "Barlow Condensed", sans-serif;
+      font-weight: 900;
+      font-size: 20px;
+      display: grid;
+      place-items: center;
+      border-radius: 6px;
+    }
+    h1 {
+      margin: 0;
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: 1.8rem;
+      letter-spacing: 0.5px;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    button.btn-action {
+      background: var(--gold);
+      color: #121512;
+      font-family: "DM Sans", sans-serif;
       font-weight: 700;
       border: none;
-      padding: 10px 16px;
-      border-radius: 6px;
+      padding: 10px 18px;
+      border-radius: 8px;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s, transform 0.1s;
     }
-    .grid { display: grid; gap: 16px; }
-    .card {
-      background: #171717;
-      border: 1px solid #262626;
-      border-radius: 10px;
+    button.btn-action:hover { background: var(--gold-light); }
+    button.btn-action:active { transform: scale(0.98); }
+    
+    .filters-bar {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
       padding: 16px;
+      margin-bottom: 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      align-items: flex-end;
+    }
+    .filter-group {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
+    }
+    .filter-group label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    .filter-group select, .filter-group input {
+      background: #101311;
+      border: 1px solid rgba(197, 203, 209, 0.2);
+      color: var(--ink);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      outline: none;
+      width: 100%;
+    }
+    .filter-group select:focus, .filter-group input:focus {
+      border-color: var(--gold);
+    }
+    .filters-footer {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding-top: 12px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .counter {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .counter strong {
+      color: var(--gold);
+      font-size: 15px;
+    }
+    .btn-clear {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btn-clear:hover { color: var(--ink); border-color: var(--ink); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .card:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
     }
     .card-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
+      align-items: flex-start;
+      gap: 10px;
     }
-    .nome { font-size: 1.15rem; font-weight: 700; color: #fff; }
-    .badge {
-      background: #facc15;
-      color: #000;
+    .nome {
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: 1.35rem;
       font-weight: 700;
-      font-size: 0.75rem;
-      padding: 4px 10px;
-      border-radius: 99px;
+      color: #fff;
+      line-height: 1.1;
+    }
+    .badge-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+    .badge {
+      background: var(--gold);
+      color: #121512;
+      font-weight: 800;
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .badge-sub {
+      background: rgba(201, 164, 92, 0.15);
+      color: var(--gold);
+      border: 1px solid var(--line);
+      font-weight: 700;
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: 4px;
       text-transform: uppercase;
     }
-    .info { color: #a3a3a3; font-size: 0.9rem; line-height: 1.5; }
-    .info strong { color: #e5e5e5; }
+    .info {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 12px 0;
+    }
+    .info div {
+      display: flex;
+      justify-content: space-between;
+    }
+    .info strong {
+      color: var(--ink);
+      font-weight: 600;
+      text-align: right;
+      max-width: 65%;
+      word-break: break-word;
+    }
+    .mensagem-box {
+      font-style: italic;
+      background: rgba(0,0,0,0.25);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      color: #d1d5db;
+      border-left: 3px solid var(--gold);
+    }
     .btn-whats {
-      display: inline-block;
-      margin-top: 8px;
-      background: #22c55e;
-      color: #052e16;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 4px;
+      background: var(--green);
+      color: var(--green-dark);
       font-weight: 700;
       text-decoration: none;
       text-align: center;
-      padding: 10px 16px;
+      padding: 12px 16px;
       border-radius: 8px;
+      transition: filter 0.2s, transform 0.1s;
+    }
+    .btn-whats:hover { filter: brightness(1.1); }
+    .btn-whats:active { transform: scale(0.98); }
+    
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+      background: var(--surface);
+      border-radius: 12px;
+      border: 1px solid var(--line);
+    }
+    .empty-state h3 { color: var(--gold); margin-bottom: 8px; font-size: 1.3rem; }
+
+    @media(max-width: 600px) {
+      body { padding: 10px; }
+      .filters-bar { grid-template-columns: 1fr; }
+      h1 { font-size: 1.5rem; }
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>Base Forte • Agendamentos</h1>
-      <button class="refresh" onclick="carregar()">Atualizar</button>
+      <div class="brand-area">
+        <div class="brand-mark">BF</div>
+        <div>
+          <h1>Base Forte</h1>
+          <div style="font-size: 11px; color: var(--muted); letter-spacing: 1px;">PAINEL DO PROFESSOR</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-action" onclick="carregarAgendamentos()">🔄 Atualizar</button>
+      </div>
     </header>
-    <div id="lista" class="grid">Carregando agendamentos...</div>
+
+    <div class="filters-bar">
+      <div class="filter-group">
+        <label for="filtro-busca">Pesquisar Aluno</label>
+        <input type="text" id="filtro-busca" placeholder="Nome ou telefone..." oninput="filtrarAgendamentos()">
+      </div>
+      <div class="filter-group">
+        <label for="filtro-modalidade">Modalidade</label>
+        <select id="filtro-modalidade" onchange="filtrarAgendamentos()">
+          <option value="">Todas as modalidades</option>
+          <option value="Boxe">Boxe</option>
+          <option value="Muay Thai">Muay Thai</option>
+          <option value="Jiu-Jitsu">Jiu-Jitsu</option>
+          <option value="MMA">MMA</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="filtro-tipo">Tipo de Aula</label>
+        <select id="filtro-tipo" onchange="filtrarAgendamentos()">
+          <option value="">Todos os tipos</option>
+          <option value="grupo">Aula em Grupo</option>
+          <option value="particular">Particular (Privada)</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="filtro-dia">Dia Preferido</label>
+        <input type="date" id="filtro-dia" onchange="filtrarAgendamentos()">
+      </div>
+      <div class="filters-footer">
+        <div class="counter">Mostrando <strong id="contador-filtrados">0</strong> de <strong id="contador-total">0</strong> agendamentos</div>
+        <button class="btn-clear" onclick="limparFiltros()">Limpar Filtros</button>
+      </div>
+    </div>
+
+    <div id="lista" class="grid">
+      <div class="empty-state"><h3>Carregando agendamentos...</h3></div>
+    </div>
   </div>
 
   <script>
-    async function carregar() {
+    let todosAgendamentos = [];
+
+    async function carregarAgendamentos() {
       const lista = document.getElementById('lista');
-      lista.innerHTML = '<p style="color:#a3a3a3;">Buscando agendamentos...</p>';
+      lista.innerHTML = '<div class="empty-state"><h3>Buscando agendamentos do Supabase...</h3></div>';
       try {
         const res = await fetch('/api/agendamentos');
         if (!res.ok) throw new Error('Erro HTTP: ' + res.status);
-        const dados = await res.json();
-
-        if (!dados.length) {
-          lista.innerHTML = '<p style="color:#a3a3a3;">Nenhum agendamento encontrado no banco ainda. Faça um teste na página principal!</p>';
-          return;
-        }
-
-        var html = '';
-        for (var i = 0; i < dados.length; i++) {
-          var item = dados[i];
-          var foneLimpo = (item.whatsapp || '').replace(/\D/g, '');
-          var msgWhats = encodeURIComponent(
-            'Olá ' + (item.nome || '') + '! Aqui é da Academia Base Forte. Recebemos seu pedido de aula (' + (item.modalidade || 'treino') + ') para ' + (item.dia_preferido || 'esta semana') + '. Podemos confirmar?'
-          );
-          
-          var whatsBtn = '';
-          if (foneLimpo) {
-            whatsBtn = '<a class="btn-whats" href="https://wa.me/' + foneLimpo + '?text=' + msgWhats + '" target="_blank">Chamar no WhatsApp</a>';
-          }
-
-          html += '<div class="card">' +
-            '<div class="card-top">' +
-              '<span class="nome">' + (item.nome || 'Sem nome') + '</span>' +
-              '<span class="badge">' + (item.modalidade || 'Geral') + ' • ' + (item.tipo_aula || 'Aula') + '</span>' +
-            '</div>' +
-            '<div class="info">' +
-              '<div><strong>WhatsApp:</strong> ' + (item.whatsapp || '-') + '</div>' +
-              '<div><strong>Dia preferido:</strong> ' + (item.dia_preferido || '-') + '</div>' +
-              '<div><strong>Mensagem:</strong> ' + (item.mensagem || 'Nenhuma observação') + '</div>' +
-              '<div><strong>Data do pedido:</strong> ' + (item.criado_em || '-') + '</div>' +
-            '</div>' +
-            whatsBtn +
-          '</div>';
-        }
-        lista.innerHTML = html;
+        todosAgendamentos = await res.json();
+        filtrarAgendamentos();
       } catch (err) {
-        lista.innerHTML = '<p style="color:#ef4444;">Erro ao carregar: ' + err.message + '</p>';
+        lista.innerHTML = '<div class="empty-state"><h3 style="color:#ef4444;">Erro ao carregar agendamentos</h3><p>' + err.message + '</p></div>';
       }
     }
 
-    carregar();
+    function limparFiltros() {
+      document.getElementById('filtro-busca').value = '';
+      document.getElementById('filtro-modalidade').value = '';
+      document.getElementById('filtro-tipo').value = '';
+      document.getElementById('filtro-dia').value = '';
+      filtrarAgendamentos();
+    }
+
+    function filtrarAgendamentos() {
+      const termo = document.getElementById('filtro-busca').value.toLowerCase();
+      const modalidade = document.getElementById('filtro-modalidade').value;
+      const tipo = document.getElementById('filtro-tipo').value;
+      const dia = document.getElementById('filtro-dia').value;
+
+      const filtrados = todosAgendamentos.filter(item => {
+        const nome = (item.nome || '').toLowerCase();
+        const fone = (item.whatsapp || '').toLowerCase();
+        const matchTermo = !termo || nome.includes(termo) || fone.includes(termo);
+
+        const matchModalidade = !modalidade || (item.modalidade || '').toLowerCase() === modalidade.toLowerCase();
+        
+        const itemTipo = (item.tipo_aula || '').toLowerCase();
+        const matchTipo = !tipo || itemTipo === tipo.toLowerCase();
+
+        const matchDia = !dia || (item.dia_preferido || '') === dia;
+
+        return matchTermo && matchModalidade && matchTipo && matchDia;
+      });
+
+      document.getElementById('contador-total').textContent = todosAgendamentos.length;
+      document.getElementById('contador-filtrados').textContent = filtrados.length;
+
+      renderizarCards(filtrados);
+    }
+
+    function renderizarCards(dados) {
+      const lista = document.getElementById('lista');
+      if (!dados.length) {
+        lista.innerHTML = `
+          <div class="empty-state">
+            <h3>Nenhum agendamento encontrado</h3>
+            <p>Tente ajustar os filtros ou fazer um novo agendamento na página principal.</p>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '';
+      for (let i = 0; i < dados.length; i++) {
+        const item = dados[i];
+        const nome = item.nome || 'Sem nome';
+        const modalidade = item.modalidade || 'Geral';
+        const tipoAula = (item.tipo_aula === 'particular' || item.tipo_aula === 'Particular') ? 'Particular' : 'Em Grupo';
+        const whatsapp = item.whatsapp || '-';
+        const foneLimpo = whatsapp.replace(/\D/g, '');
+        const diaPreferido = item.dia_preferido || '-';
+        const horarioPreferido = item.horario_preferido || '-';
+        const mensagem = item.mensagem ? `<div class="mensagem-box">"${item.mensagem}"</div>` : '';
+        const criadoEm = item.criado_em ? new Date(item.criado_em).toLocaleString('pt-BR') : '-';
+
+        const msgWhats = encodeURIComponent(
+          `Olá ${nome}! Aqui é da Academia Base Forte. Recebemos seu pedido de aula (${modalidade} - ${tipoAula}) para ${diaPreferido} (${horarioPreferido}). Podemos confirmar seu horário?`
+        );
+
+        let whatsBtn = '';
+        if (foneLimpo) {
+          whatsBtn = `<a class="btn-whats" href="https://wa.me/${foneLimpo}?text=${msgWhats}" target="_blank">
+            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+            Confirmar no WhatsApp
+          </a>`;
+        }
+
+        html += `
+          <div class="card">
+            <div class="card-top">
+              <span class="nome">${nome}</span>
+              <div class="badge-wrap">
+                <span class="badge">${modalidade}</span>
+                <span class="badge-sub">${tipoAula}</span>
+              </div>
+            </div>
+            <div class="info">
+              <div><span>WhatsApp:</span> <strong>${whatsapp}</strong></div>
+              <div><span>Dia preferido:</span> <strong>${diaPreferido}</strong></div>
+              <div><span>Horário:</span> <strong>${horarioPreferido}</strong></div>
+              <div><span>Enviado em:</span> <strong>${criadoEm}</strong></div>
+            </div>
+            ${mensagem}
+            ${whatsBtn}
+          </div>
+        `;
+      }
+      lista.innerHTML = html;
+    }
+
+    carregarAgendamentos();
   </script>
 </body>
 </html>

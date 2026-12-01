@@ -1,9 +1,10 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const db = require('./database');
 
 const PORT = process.env.PORT || 3000;
+const SUPABASE_URL = process.env.SUPABASE_URL || 'https://supabase.co';
+const SUPABASE_KEY = process.env.SUPABASE_KEY || '';
 
 const mimeTypes = {
   '.html': 'text/html; charset=utf-8',
@@ -14,57 +15,93 @@ const mimeTypes = {
   '.svg': 'image/svg+xml'
 };
 
-const server = http.createServer((req, res) => {
+async function supabaseFetch(endpoint, options = {}) {
+  const url = `${SUPABASE_URL}/rest/v1${endpoint}`;
+  const headers = {
+    'apikey': SUPABASE_KEY,
+    'Authorization': `Bearer ${SUPABASE_KEY}`,
+    'Content-Type': 'application/json',
+    'Prefer': 'return=representation',
+    ...(options.headers || {})
+  };
+
+  const response = await fetch(url, {
+    ...options,
+    headers
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`Supabase error (${response.status}): ${errorText}`);
+  }
+
+  const text = await response.text();
+  return text ? JSON.parse(text) : null;
+}
+
+const server = http.createServer(async (req, res) => {
   const parsedUrl = new URL(req.url, 'http://localhost:' + PORT);
   const pathname = parsedUrl.pathname;
 
   // Captura se o formulário enviou pela URL (?classType=...&name=...)
   if (pathname === '/' && parsedUrl.searchParams.has('name')) {
-    const p = parsedUrl.searchParams;
-    const stmt = db.prepare(`
-      INSERT INTO agendamentos (tipo_aula, nome, whatsapp, modalidade, dia_preferido, mensagem)
-      VALUES (?, ?, ?, ?, ?, ?)
-    `);
-    stmt.run(
-      p.get('classType') || '',
-      p.get('name') || '',
-      p.get('whatsapp') || '',
-      p.get('modality') || '',
-      p.get('preferredDay') || '',
-      p.get('message') || ''
-    );
+    try {
+      const p = parsedUrl.searchParams;
+      await supabaseFetch('/agendamentos', {
+        method: 'POST',
+        body: JSON.stringify({
+          tipo_aula: p.get('classType') || p.get('tipo_aula') || 'grupo',
+          nome: p.get('name') || p.get('nome') || '',
+          whatsapp: p.get('whatsapp') || p.get('phone') || '',
+          modalidade: p.get('modality') || p.get('modalidade') || '',
+          dia_preferido: p.get('preferredDay') || p.get('dia_preferido') || '',
+          horario_preferido: p.get('preferredTime') || p.get('horario_preferido') || '',
+          mensagem: p.get('message') || p.get('mensagem') || ''
+        })
+      });
+    } catch (err) {
+      console.error('Erro ao salvar agendamento via GET:', err.message);
+    }
     res.writeHead(302, { Location: '/?agendado=ok#agendar' });
     return res.end();
   }
 
   if (pathname === '/api/agendamentos' && req.method === 'GET') {
-    const rows = db.prepare('SELECT * FROM agendamentos ORDER BY id DESC').all();
-    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-    return res.end(JSON.stringify(rows));
+    try {
+      const rows = await supabaseFetch('/agendamentos?select=*&order=id.desc');
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      return res.end(JSON.stringify(rows || []));
+    } catch (err) {
+      console.error('Erro ao buscar agendamentos:', err.message);
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      return res.end(JSON.stringify({ error: err.message }));
+    }
   }
 
   if (pathname === '/api/agendamentos' && req.method === 'POST') {
     let body = '';
     req.on('data', chunk => { body += chunk.toString(); });
-    req.on('end', () => {
+    req.on('end', async () => {
       try {
         const data = JSON.parse(body);
-        const stmt = db.prepare(`
-          INSERT INTO agendamentos (tipo_aula, nome, whatsapp, modalidade, dia_preferido, mensagem)
-          VALUES (?, ?, ?, ?, ?, ?)
-        `);
-        const info = stmt.run(
-          data.tipo_aula || data.classType || '',
-          data.nome || data.name || '',
-          data.whatsapp || '',
-          data.modalidade || data.modality || '',
-          data.dia_preferido || data.preferredDay || '',
-          data.mensagem || data.message || ''
-        );
-        res.writeHead(201, { 'Content-Type': 'application/json' });
-        return res.end(JSON.stringify({ success: true, id: info.lastInsertRowid }));
+        const record = {
+          tipo_aula: data.tipo_aula || data.classType || 'grupo',
+          nome: data.nome || data.name || '',
+          whatsapp: data.whatsapp || data.phone || '',
+          modalidade: data.modalidade || data.modality || '',
+          dia_preferido: data.dia_preferido || data.preferredDay || '',
+          horario_preferido: data.horario_preferido || data.preferredTime || '',
+          mensagem: data.mensagem || data.message || ''
+        };
+        const result = await supabaseFetch('/agendamentos', {
+          method: 'POST',
+          body: JSON.stringify(record)
+        });
+        res.writeHead(201, { 'Content-Type': 'application/json; charset=utf-8' });
+        return res.end(JSON.stringify({ success: true, data: result }));
       } catch (err) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
+        console.error('Erro ao inserir agendamento:', err.message);
+        res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
         return res.end(JSON.stringify({ error: err.message }));
       }
     });
@@ -85,6 +122,6 @@ const server = http.createServer((req, res) => {
   });
 });
 
-server.listen(PORT, '0.0.0.0' ,() => {
+server.listen(PORT, '0.0.0.0', () => {
   console.log('Servidor rodando na porta ' + PORT);
 });

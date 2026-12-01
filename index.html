@@ -48,11 +48,43 @@
       <div class="section-kicker"><span>03 / SUA PRÓXIMA AULA</span><i></i><span>PRIMEIRO PASSO, SEM PRESSA</span></div>
       <div class="booking-layout"><div class="booking-intro"><h2>SEU LUGAR<br>É <em>NO TATAME.</em></h2><p>Escolha o formato que combina com você. Seus dados ficam salvos neste dispositivo para você continuar depois.</p><div class="booking-note"><span aria-hidden="true">↘</span> SUA PRIMEIRA AULA COMEÇA AQUI</div></div>
         <div class="booking-panel">
-          <div class="booking-tabs" role="tablist" aria-label="Formato da aula"><button class="booking-tab is-active" id="tab-grupo" type="button" role="tab" aria-selected="true" aria-controls="class-details" data-type="grupo">AULA EM GRUPO</button><button class="booking-tab" id="tab-particular" type="button" role="tab" aria-selected="false" aria-controls="class-details" data-type="particular" tabindex="-1">PARTICULAR</button></div>
+          <div class="success-banner" id="success-banner" style="display:none; background: rgba(34, 197, 94, 0.15); border: 1px solid #22c55e; color: #4ade80; padding: 16px; border-radius: 8px; margin-bottom: 20px; font-weight: 600; align-items: center; gap: 12px;">
+            <span style="font-size: 22px;">✅</span>
+            <div>
+              <div style="font-size: 16px; color: #22c55e; margin-bottom: 4px;">Agendamento enviado com sucesso!</div>
+              <div style="font-size: 13px; color: #f3f3ec; font-weight: 400;">Em breve entraremos em contato pelo WhatsApp.</div>
+            </div>
+          </div>
+          <div class="booking-tabs" role="tablist" aria-label="Formato da aula"><button class="booking-tab is-active" id="tab-grupo" type="button" role="tab" aria-selected="true" aria-controls="class-details" data-type="grupo">AULA EM GRUPO</button><button class="booking-tab" id="tab-particular" type="button" role="tab" aria-selected="false" aria-controls="class-details" data-type="particular" tabindex="-1">AULA PARTICULAR (PRIVADA)</button></div>
           <div class="class-details" id="class-details" role="tabpanel" aria-labelledby="tab-grupo" aria-live="polite"><span class="details-label">AULA EM GRUPO</span><div class="details-row"><span>HORÁRIOS</span><strong>[ Adicione os horários ]</strong></div><div class="details-row"><span>VALORES</span><strong>[ Adicione os valores ]</strong></div></div>
           <form class="booking-form" id="booking-form"><input type="hidden" id="class-type" name="classType" value="grupo">
-            <div class="form-row"><label>SEU NOME<input name="name" type="text" placeholder="Como podemos te chamar?" autocomplete="name" required></label><label>WHATSAPP<input name="phone" type="tel" placeholder="(00) 00000-0000" autocomplete="tel" required></label></div>
-            <div class="form-row"><label>MODALIDADE<select name="discipline" required><option value="" disabled selected>Escolha uma modalidade</option><option>Boxe</option><option>Muay Thai</option><option>Jiu-Jitsu</option><option>MMA</option></select></label><label>DIA PREFERIDO<input name="date" type="date"></label></div>
+            <div class="form-row">
+              <label>TIPO DE AULA
+                <select name="classTypeSelect" id="class-type-select" required>
+                  <option value="grupo">Aula em Grupo</option>
+                  <option value="particular">Aula Particular (Privada)</option>
+                </select>
+              </label>
+              <label>MODALIDADE
+                <select name="modality" required><option value="" disabled selected>Escolha uma modalidade</option><option>Boxe</option><option>Muay Thai</option><option>Jiu-Jitsu</option><option>MMA</option></select>
+              </label>
+            </div>
+            <div class="form-row">
+              <label>SEU NOME<input name="name" type="text" placeholder="Como podemos te chamar?" autocomplete="name" required></label>
+              <label>WHATSAPP<input name="phone" type="tel" placeholder="(00) 00000-0000" autocomplete="tel" required></label>
+            </div>
+            <div class="form-row">
+              <label>DIA PREFERIDO<input name="preferredDay" type="date"></label>
+              <label>HORÁRIO PREFERIDO
+                <select name="preferredTime">
+                  <option value="">Selecione o período</option>
+                  <option value="Manhã">Manhã (06h - 12h)</option>
+                  <option value="Tarde">Tarde (12h - 18h)</option>
+                  <option value="Noite">Noite (18h - 22h)</option>
+                  <option value="Horário Específico">Horário Específico</option>
+                </select>
+              </label>
+            </div>
             <label class="message-label">UMA MENSAGEM <span>OPCIONAL</span><textarea name="message" rows="2" placeholder="Conte um pouco do que você procura"></textarea></label>
             <button class="button button-dark" type="submit">SALVAR PEDIDO DE AULA <span aria-hidden="true">↗</span></button><p class="form-feedback" id="form-feedback" role="status" aria-live="polite"></p><p class="form-privacy">Os dados são salvos somente neste navegador. Para receber pedidos, conecte o formulário ao WhatsApp ou a um serviço de agenda.</p>
           </form>

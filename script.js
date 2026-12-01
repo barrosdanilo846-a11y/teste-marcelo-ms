@@ -1,23 +1,3 @@
-document.getElementById('formulario').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const formData = new FormData(e.target);
-  const data = Object.fromEntries(formData.entries());
-
-  const response = await fetch('/api/agendamentos', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(data),
-  });
-
-  if (response.ok) {
-    alert('Agendamento salvo com sucesso!');
-    // Aqui você pode adicionar lógica para atualizar a lista de agendamentos, se necessário
-  } else {
-    alert('Erro ao salvar agendamento.');
-  }
-});
 const STORAGE_KEYS = {
   draft: 'baseForte.bookingDraft',
   requests: 'baseForte.bookingRequests',
@@ -26,12 +6,27 @@ const STORAGE_KEYS = {
 
 const bookingTabs = document.querySelectorAll('.booking-tab');
 const classTypeInput = document.querySelector('#class-type');
+const classTypeSelect = document.querySelector('#class-type-select');
 const classDetails = document.querySelector('#class-details');
 const detailsLabel = document.querySelector('.details-label');
 const bookingForm = document.querySelector('#booking-form');
 const formFeedback = document.querySelector('#form-feedback');
+const successBanner = document.querySelector('#success-banner');
 const menuToggle = document.querySelector('.menu-toggle');
 const mainNav = document.querySelector('#main-nav');
+
+// Verificar se URL possui ?agendado=ok
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get('agendado') === 'ok') {
+  if (successBanner) {
+    successBanner.style.display = 'flex';
+  }
+  // Scroll até a seção de agendamento
+  const agendarSec = document.querySelector('#agendar');
+  if (agendarSec) {
+    agendarSec.scrollIntoView({ behavior: 'smooth' });
+  }
+}
 
 function readStorage(key, fallback) {
   try {
@@ -58,9 +53,10 @@ function selectClassType(type) {
     tab.setAttribute('aria-selected', String(isActive));
     tab.setAttribute('tabindex', isActive ? '0' : '-1');
   });
-  classTypeInput.value = type;
-  detailsLabel.textContent = type === 'grupo' ? 'AULA EM GRUPO' : 'AULA PARTICULAR';
-  classDetails.setAttribute('aria-labelledby', type === 'grupo' ? 'tab-grupo' : 'tab-particular');
+  if (classTypeInput) classTypeInput.value = type;
+  if (classTypeSelect) classTypeSelect.value = type;
+  if (detailsLabel) detailsLabel.textContent = type === 'grupo' ? 'AULA EM GRUPO' : 'AULA PARTICULAR (PRIVADA)';
+  if (classDetails) classDetails.setAttribute('aria-labelledby', type === 'grupo' ? 'tab-grupo' : 'tab-particular');
 }
 
 function saveDraft() {
@@ -71,10 +67,10 @@ function saveDraft() {
 const savedDraft = readStorage(STORAGE_KEYS.draft, {});
 Object.entries(savedDraft).forEach(([name, value]) => {
   const field = bookingForm.elements.namedItem(name);
-  if (field && name !== 'classType') field.value = value;
+  if (field && name !== 'classType' && name !== 'classTypeSelect') field.value = value;
 });
 
-const savedClassType = savedDraft.classType || readStorage(STORAGE_KEYS.classType, 'grupo');
+const savedClassType = savedDraft.classType || savedDraft.classTypeSelect || readStorage(STORAGE_KEYS.classType, 'grupo');
 selectClassType(savedClassType === 'particular' ? 'particular' : 'grupo');
 
 bookingTabs.forEach((tab) => {
@@ -82,33 +78,58 @@ bookingTabs.forEach((tab) => {
     selectClassType(tab.dataset.type);
     writeStorage(STORAGE_KEYS.classType, tab.dataset.type);
     saveDraft();
-    formFeedback.textContent = '';
+    if (formFeedback) formFeedback.textContent = '';
   });
 });
+
+if (classTypeSelect) {
+  classTypeSelect.addEventListener('change', () => {
+    selectClassType(classTypeSelect.value);
+    writeStorage(STORAGE_KEYS.classType, classTypeSelect.value);
+    saveDraft();
+  });
+}
 
 bookingForm.addEventListener('input', saveDraft);
 bookingForm.addEventListener('change', saveDraft);
 
-bookingForm.addEventListener('submit', (event) => {
+bookingForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (!bookingForm.reportValidity()) return;
 
+  const formData = new FormData(bookingForm);
   const request = {
-    ...Object.fromEntries(new FormData(bookingForm).entries()),
-    createdAt: new Date().toISOString()
+    tipo_aula: formData.get('classTypeSelect') || formData.get('classType') || 'grupo',
+    nome: formData.get('name') || '',
+    whatsapp: formData.get('phone') || '',
+    modalidade: formData.get('modality') || '',
+    dia_preferido: formData.get('preferredDay') || '',
+    horario_preferido: formData.get('preferredTime') || '',
+    mensagem: formData.get('message') || '',
+    criado_em: new Date().toISOString()
   };
-  const requests = readStorage(STORAGE_KEYS.requests, []);
-  if (!writeStorage(STORAGE_KEYS.requests, [...requests, request])) {
-    formFeedback.textContent = 'Não foi possível salvar. Verifique o espaço disponível no navegador e tente novamente.';
-    return;
-  }
 
-  localStorage.removeItem(STORAGE_KEYS.draft);
-  const classType = request.classType === 'grupo' ? 'em grupo' : 'particular';
-  formFeedback.textContent = `Pedido de aula ${classType} salvo neste dispositivo. Para a equipe receber, configure o envio pelo WhatsApp ou servidor.`;
-  bookingForm.reset();
-  classTypeInput.value = request.classType;
-  saveDraft();
+  try {
+    const res = await fetch('/api/agendamentos', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(request)
+    });
+
+    if (res.ok) {
+      if (successBanner) successBanner.style.display = 'flex';
+      if (formFeedback) formFeedback.textContent = '';
+      localStorage.removeItem(STORAGE_KEYS.draft);
+      bookingForm.reset();
+      selectClassType('grupo');
+      window.scrollTo({ top: document.querySelector('#agendar').offsetTop - 20, behavior: 'smooth' });
+    } else {
+      const errData = await res.json().catch(() => ({}));
+      if (formFeedback) formFeedback.textContent = 'Erro ao enviar agendamento: ' + (errData.error || res.statusText);
+    }
+  } catch (err) {
+    if (formFeedback) formFeedback.textContent = 'Erro de conexão com o servidor: ' + err.message;
+  }
 });
 
 menuToggle.addEventListener('click', () => {
@@ -126,4 +147,5 @@ mainNav.querySelectorAll('a').forEach((link) => {
   });
 });
 
-document.querySelector('#year').textContent = new Date().getFullYear();
+const yearEl = document.querySelector('#year');
+if (yearEl) yearEl.textContent = new Date().getFullYear();
