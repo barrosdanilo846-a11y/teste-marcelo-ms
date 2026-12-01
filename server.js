@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const PORT = process.env.PORT || 3000;
-const SUPABASE_URL = 'https://supabase.co';
+const SUPABASE_URL = 'https://ftwgxoinfpkvpuuctnedg.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ0d2d4b2lmcGt2cHV1Y3RuZWRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNDc0NjEsImV4cCI6MjExMTcyMzQ2MX0.Axzzm7NwlnP8LiIFUIv36-MGp_biUfjj8mYHn_kkm6o';
 
 const mimeTypes = {
