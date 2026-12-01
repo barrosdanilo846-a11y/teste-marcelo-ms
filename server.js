@@ -15,30 +15,6 @@ const mimeTypes = {
   '.svg': 'image/svg+xml'
 };
 
-async function supabaseFetch(endpoint, options = {}) {
-  const url = `${SUPABASE_URL}/rest/v1${endpoint}`;
-  
-  const headers = {
-    'apikey': SUPABASE_KEY,
-    'Authorization': `Bearer ${SUPABASE_KEY}`,
-    'Content-Type': 'application/json',
-    ...(options.headers || {})
-  };
-
-  const response = await fetch(url, {
-    ...options,
-    headers
-  });
-
-  if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(`Supabase error (${response.status}): ${errorText}`);
-  }
-
-  const text = await response.text();
-  return text ? JSON.parse(text) : null;
-}
-
 const server = http.createServer(async (req, res) => {
   const parsedUrl = new URL(req.url, 'http://localhost:' + PORT);
   const pathname = parsedUrl.pathname;
@@ -47,9 +23,21 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/agendamentos') {
     if (req.method === 'GET') {
       try {
-        const rows = await supabaseFetch('/agendamentos?select=*&order=id.desc');
+        const supaRes = await fetch(`${SUPABASE_URL}/rest/v1/agendamentos?select=*&order=id.desc`, {
+          method: 'GET',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${SUPABASE_KEY}`,
+            'Content-Type': 'application/json'
+          }
+        });
+        const texto = await supaRes.text();
+        if (!supaRes.ok) {
+          res.writeHead(supaRes.status, { 'Content-Type': 'application/json; charset=utf-8' });
+          return res.end(JSON.stringify({ error: 'Supabase erro ' + supaRes.status + ': ' + texto.slice(0, 200) }));
+        }
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-        return res.end(JSON.stringify(rows || []));
+        return res.end(texto || '[]');
       } catch (err) {
         console.error('Erro ao buscar agendamentos:', err.message);
         res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -73,14 +61,22 @@ const server = http.createServer(async (req, res) => {
             mensagem: data.mensagem || data.message || '',
             criado_em: data.criado_em || new Date().toISOString()
           };
-          const result = await supabaseFetch('/agendamentos', {
+          const supaRes = await fetch(`${SUPABASE_URL}/rest/v1/agendamentos`, {
             method: 'POST',
             headers: {
+              'apikey': SUPABASE_KEY,
+              'Authorization': `Bearer ${SUPABASE_KEY}`,
+              'Content-Type': 'application/json',
               'Prefer': 'return=minimal'
             },
             body: JSON.stringify(record)
           });
-          res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+          const texto = await supaRes.text();
+          if (!supaRes.ok) {
+            res.writeHead(supaRes.status, { 'Content-Type': 'application/json; charset=utf-8' });
+            return res.end(JSON.stringify({ error: 'Supabase erro ' + supaRes.status + ': ' + texto.slice(0, 200) }));
+          }
+          res.writeHead(201, { 'Content-Type': 'application/json' });
           return res.end(JSON.stringify({ success: true }));
         } catch (err) {
           console.error('Erro ao inserir agendamento:', err.message);
@@ -143,6 +139,7 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, '0.0.0.0', () => {
   console.log('Servidor rodando na porta ' + PORT);
 });
+
 
 
 
