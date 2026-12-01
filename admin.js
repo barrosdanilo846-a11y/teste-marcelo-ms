@@ -1,5 +1,6 @@
-const SUPABASE_URL = 'https://supabase.co';
+const SUPABASE_URL = 'https://ftwgx8oifpkvpuuctnedg.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ0d2d4b2lmcGt2cHV1Y3RuZWRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNDc0NjEsImV4cCI6MjExMTcyMzQ2MX0.Axzzm7NwlnP8LiIFUIv36-MGp_biUfjj8mYHn_kkm6o';
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 let todosAgendamentos = [];
 
@@ -7,14 +8,11 @@ async function carregarAgendamentos() {
   const lista = document.getElementById('lista');
   lista.innerHTML = '<div class="empty-state"><h3>Buscando agendamentos...</h3></div>';
   try {
-    const res = await fetch('/api/agendamentos', {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    });
-    if (!res.ok) throw new Error('Erro HTTP: ' + res.status);
-    todosAgendamentos = await res.json();
+    const { data, error } = await supabase
+      .from('agendamentos')
+      .select('*');
+    if (error) throw error;
+    todosAgendamentos = data || [];
     filtrarAgendamentos();
   } catch (err) {
     lista.innerHTML = '<div class="empty-state"><h3 style="color:#ef4444;">Erro ao carregar agendamentos</h3><p>' + err.message + '</p></div>';
