@@ -1,5 +1,5 @@
 const SUPABASE_URL = 'https://supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_...';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_j-IP3du4L0QLvItIf2FaMw_T5EvnOHA';
 
 
 const STORAGE_KEYS = {
