@@ -108,7 +108,14 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  let filePath = path.join(__dirname, pathname === '/' ? 'index.html' : pathname);
+  let targetFile = pathname;
+  if (targetFile === '/admin' || targetFile === '/admin.html') {
+    targetFile = '/admin.html';
+  } else if (targetFile === '/') {
+    targetFile = process.env.MODO_ADMIN === 'true' ? '/admin.html' : '/index.html';
+  }
+
+  let filePath = path.join(__dirname, targetFile);
   const ext = path.extname(filePath);
   const contentType = mimeTypes[ext] || 'application/octet-stream';
 
