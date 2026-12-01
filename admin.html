@@ -1,60 +1,127 @@
-<!doctype html>
+ <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#101210">
-    <title>Admin | Base Forte</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
-    <script src="script.js" defer></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin | Base Forte</title>
+  <style>
+    body {
+      background: #0d0d0d;
+      color: #f5f5f5;
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 20px;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #262626;
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+    h1 { margin: 0; font-size: 1.5rem; color: #facc15; text-transform: uppercase; }
+    button.refresh {
+      background: #262626;
+      color: #fff;
+      border: 1px solid #404040;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .grid { display: grid; gap: 16px; }
+    .card {
+      background: #171717;
+      border: 1px solid #262626;
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .nome { font-size: 1.15rem; font-weight: 700; color: #fff; }
+    .badge {
+      background: #facc15;
+      color: #000;
+      font-weight: 700;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 99px;
+      text-transform: uppercase;
+    }
+    .info { color: #a3a3a3; font-size: 0.9rem; line-height: 1.5; }
+    .info strong { color: #e5e5e5; }
+    .btn-whats {
+      display: inline-block;
+      margin-top: 8px;
+      background: #22c55e;
+      color: #052e16;
+      font-weight: 700;
+      text-decoration: none;
+      text-align: center;
+      padding: 10px 16px;
+      border-radius: 8px;
+    }
+  </style>
 </head>
 <body>
+  <div class="container">
     <header>
-        <h1>Administração de Agendamentos</h1>
+      <h1>Base Forte • Agendamentos</h1>
+      <button class="refresh" onclick="carregar()">Atualizar</button>
     </header>
-    <main>
-        <script>
-            const password = prompt("Digite a senha:");
-            if (password !== "baseforte123") {
-                alert("Senha incorreta!");
-                window.location.href = "index.html"; // Redireciona para a página inicial
-            } else {
-                fetch('/api/agendamentos')
-                    .then(response => response.json())
-                    .then(data => {
-                        const table = document.createElement('table');
-                        table.innerHTML = `
-                            <tr>
-                                <th>Nome</th>
-                                <th>Modalidade</th>
-                                <th>Tipo de Aula</th>
-                                <th>Dia Preferido</th>
-                                <th>Mensagem</th>
-                                <th>Data</th>
-                                <th>Ação</th>
-                            </tr>
-                        `;
-                        data.forEach(item => {
-                            const row = document.createElement('tr');
-                            row.innerHTML = `
-                                <td>${item.nome}</td>
-                                <td>${item.modalidade}</td>
-                                <td>${item.tipoAula}</td>
-                                <td>${item.diaPreferido}</td>
-                                <td>${item.mensagem}</td>
-                                <td>${item.data}</td>
-                                <td><a href="https://wa.me/?text=Confirmo%20a%20aula%20experimental%20com%20${item.nome}" class="button-green">WhatsApp</a></td>
-                            `;
-                            table.appendChild(row);
-                        });
-                        document.body.appendChild(table);
-                    })
-                    .catch(error => console.error('Erro ao buscar agendamentos:', error));
-            }
-        </script>
-    </main>
+    <div id="lista" class="grid">Carregando agendamentos...</div>
+  </div>
+
+  <script>
+    const senha = prompt('Digite a senha do painel:');
+    if (senha !== 'baseforte123') {
+      document.body.innerHTML = '<h2 style="text-align:center;margin-top:50px;">Acesso negado</h2>';
+      throw new Error('Senha incorreta');
+    }
+
+    async function carregar() {
+      const res = await fetch('/api/agendamentos');
+      const dados = await res.json();
+      const lista = document.getElementById('lista');
+
+      if (!dados.length) {
+        lista.innerHTML = '<p style="color:#a3a3a3;">Nenhum agendamento encontrado ainda.</p>';
+        return;
+      }
+
+      lista.innerHTML = dados.map(item => {
+        const foneLimpo = (item.whatsapp || '').replace(/\D/g, '');
+        const msgWhats = encodeURIComponent(
+          Olá ${item.nome}! Aqui é da Academia Base Forte. Recebemos seu pedido de aula (${item.modalidade || 'treino'}) para ${item.dia_preferido || 'esta semana'}. Podemos confirmar?
+        );
+        return `
+          <div class="card">
+            <div class="card-top">
+              <span class="nome">${item.nome || 'Sem nome'}</span>
+              <span class="badge">${item.modalidade || 'Geral'} • ${item.tipo_aula || 'Aula'}</span>
+            </div>
+            <div class="info">
+              <div><strong>WhatsApp:</strong> ${item.whatsapp || '-'}</div>
+              <div><strong>Dia preferido:</strong> ${item.dia_preferido || '-'}</div>
+              <div><strong>Mensagem:</strong> ${item.mensagem || 'Nenhuma observação'}</div>
+              <div><strong>Data do pedido:</strong> ${item.criado_em || '-'}</div>
+            </div>
+            ${foneLimpo ? <a class="btn-whats" href="https://wa.me{foneLimpo}?text=${msgWhats}" target="_blank">Chamar no WhatsApp</a> : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    carregar();
+  </script>
 </body>
 </html>
