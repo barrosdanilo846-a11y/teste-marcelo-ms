@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const PORT = process.env.PORT || 3000;
-const SUPABASE_URL = process.env.SUPABASE_URL || 'https://supabase.co';
+const SUPABASE_URL = process.env.SUPABASE_URL || 'https://supabase.co/rest/v1';
 const SUPABASE_KEY = process.env.SUPABASE_KEY || 'sb_secret_...';
 
 const mimeTypes = {
