@@ -7,11 +7,9 @@ async function carregarAgendamentos() {
   const lista = document.getElementById('lista');
   lista.innerHTML = '<div class="empty-state"><h3>Buscando agendamentos...</h3></div>';
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/agendamentos?select=*&order=id.desc`, {
+    const res = await fetch('/api/agendamentos', {
       method: 'GET',
       headers: {
-        'apikey': SUPABASE_PUBLISHABLE_KEY,
-        'Authorization': 'Bearer ' + SUPABASE_PUBLISHABLE_KEY,
         'Content-Type': 'application/json'
       }
     });

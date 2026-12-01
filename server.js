@@ -3,8 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const PORT = process.env.PORT || 3000;
-const SUPABASE_URL = process.env.SUPABASE_URL || 'https://supabase.co/rest/v1';
-const SUPABASE_KEY = process.env.SUPABASE_KEY || 'sb_secret_...';
+const SUPABASE_URL = 'https://supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ0d2d4b2lmcGt2cHV1Y3RuZWRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNDc0NjEsImV4cCI6MjExMTcyMzQ2MX0.Axzzm7NwlnP8LiIFUIv36-MGp_biUfjj8mYHn_kkm6o';
 
 const mimeTypes = {
   '.html': 'text/html; charset=utf-8',
@@ -20,14 +20,10 @@ async function supabaseFetch(endpoint, options = {}) {
   
   const headers = {
     'apikey': SUPABASE_KEY,
+    'Authorization': `Bearer ${SUPABASE_KEY}`,
     'Content-Type': 'application/json',
-    'Prefer': 'return=representation',
     ...(options.headers || {})
   };
-
-  if (!SUPABASE_KEY.startsWith('sb_secret_')) {
-    headers['Authorization'] = `Bearer ${SUPABASE_KEY}`;
-  }
 
   const response = await fetch(url, {
     ...options,
@@ -74,14 +70,18 @@ const server = http.createServer(async (req, res) => {
             modalidade: data.modalidade || data.modality || '',
             dia_preferido: data.dia_preferido || data.preferredDay || '',
             horario_preferido: data.horario_preferido || data.preferredTime || '',
-            mensagem: data.mensagem || data.message || ''
+            mensagem: data.mensagem || data.message || '',
+            criado_em: data.criado_em || new Date().toISOString()
           };
           const result = await supabaseFetch('/agendamentos', {
             method: 'POST',
+            headers: {
+              'Prefer': 'return=minimal'
+            },
             body: JSON.stringify(record)
           });
-          res.writeHead(201, { 'Content-Type': 'application/json; charset=utf-8' });
-          return res.end(JSON.stringify({ success: true, data: result }));
+          res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+          return res.end(JSON.stringify({ success: true }));
         } catch (err) {
           console.error('Erro ao inserir agendamento:', err.message);
           res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -143,5 +143,6 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, '0.0.0.0', () => {
   console.log('Servidor rodando na porta ' + PORT);
 });
+
 
 
