@@ -1,5 +1,5 @@
 const SUPABASE_URL = 'https://supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_j-IP3du4L0QLvItIf2FaMw_T5EvnOHA';
+const SUPABASE_PUBLISHABLE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ0d2d4b2lmcGt2cHV1Y3RuZWRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNDc0NjEsImV4cCI6MjExMTcyMzQ2MX0.Axzzm7NwlnP8LiIFUIv36-MGp_biUfjj8mYHn_kkm6o';
 
 
 const STORAGE_KEYS = {
@@ -119,6 +119,7 @@ bookingForm.addEventListener('submit', async (event) => {
       method: 'POST',
       headers: {
         'apikey': SUPABASE_PUBLISHABLE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_PUBLISHABLE_KEY,
         'Content-Type': 'application/json',
         'Prefer': 'return=minimal'
       },
