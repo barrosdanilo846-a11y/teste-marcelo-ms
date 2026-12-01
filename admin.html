@@ -346,12 +346,11 @@
 
     async function carregarAgendamentos() {
       const lista = document.getElementById('lista');
-      lista.innerHTML = '<div class="empty-state"><h3>Buscando agendamentos do Supabase...</h3></div>';
+      lista.innerHTML = '<div class="empty-state"><h3>Buscando agendamentos...</h3></div>';
       try {
-        const res = await fetch('https://supabase.co/rest/v1/agendamentos?select=*&order=id.desc', {
+        const res = await fetch('/api/agendamentos', {
           method: 'GET',
           headers: {
-            'apikey': 'sb_publishable_j-IP3du4L0QLvItIf2FaMw_T5EvnOHAsb_publishable_...',
             'Content-Type': 'application/json'
           }
         });

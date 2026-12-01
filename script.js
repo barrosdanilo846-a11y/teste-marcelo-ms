@@ -110,12 +110,10 @@ bookingForm.addEventListener('submit', async (event) => {
   };
 
   try {
-    const res = await fetch('https://supabase.co/rest/v1/agendamentos', {
+    const res = await fetch('/api/agendamentos', {
       method: 'POST',
       headers: {
-        'apikey': 'sb_publishable_j-IP3du4L0QLvItIf2FaMw_T5EvnOHAsb_publishable_...',
-        'Content-Type': 'application/json',
-        'Prefer': 'return=minimal'
+        'Content-Type': 'application/json'
       },
       body: JSON.stringify(request)
     });
