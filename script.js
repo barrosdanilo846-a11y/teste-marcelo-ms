@@ -103,38 +103,36 @@ bookingForm.addEventListener('submit', async (event) => {
   if (!bookingForm.reportValidity()) return;
 
   const formData = new FormData(bookingForm);
-  const request = {
-    tipo_aula: formData.get('classTypeSelect') || formData.get('classType') || 'grupo',
-    nome: formData.get('name') || '',
-    whatsapp: formData.get('phone') || '',
-    modalidade: formData.get('modality') || '',
-    dia_preferido: formData.get('preferredDay') || '',
-    horario_preferido: formData.get('preferredTime') || '',
-    mensagem: formData.get('message') || '',
-    criado_em: new Date().toISOString()
-  };
 
   try {
-    const res = await fetch('/api/agendamentos', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(request)
-    });
+    const { data, error } = await supabaseClient
+      .from('agendamentos')
+      .insert([
+        {
+          tipo_aula: formData.get('classTypeSelect') || formData.get('classType') || 'grupo',
+          modalidade: formData.get('modality') || '',
+          nome: formData.get('name') || '',
+          whatsapp: formData.get('phone') || '',
+          dia: formData.get('preferredDay') || '',
+          horario: formData.get('preferredTime') || '',
+          mensagem: formData.get('message') || ''
+        }
+      ]);
 
-    if (res.ok) {
+    if (error) {
+      alert('Erro: ' + error.message);
+      if (formFeedback) formFeedback.textContent = 'Erro ao enviar agendamento: ' + error.message;
+    } else {
       if (successBanner) successBanner.style.display = 'flex';
       if (formFeedback) formFeedback.textContent = '';
       localStorage.removeItem(STORAGE_KEYS.draft);
       bookingForm.reset();
       selectClassType('grupo');
-      window.scrollTo({ top: document.querySelector('#agendar').offsetTop - 20, behavior: 'smooth' });
-    } else {
-      const errText = await res.text().catch(() => '');
-      if (formFeedback) formFeedback.textContent = 'Erro ao enviar agendamento: ' + (errText || res.statusText);
+      const agendarSec = document.querySelector('#agendar');
+      if (agendarSec) agendarSec.scrollIntoView({ behavior: 'smooth' });
     }
   } catch (err) {
+    alert('Erro: ' + err.message);
     if (formFeedback) formFeedback.textContent = 'Erro de conexão com o servidor: ' + err.message;
   }
 });
