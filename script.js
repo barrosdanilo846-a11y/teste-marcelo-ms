@@ -113,8 +113,8 @@ bookingForm.addEventListener('submit', async (event) => {
           modalidade: formData.get('modality') || '',
           nome: formData.get('name') || '',
           whatsapp: formData.get('phone') || '',
-          dia: formData.get('preferredDay') || '',
-          horario: formData.get('preferredTime') || '',
+          dia_preferido: formData.get('preferredDay') || '',
+          horario_preferido: formData.get('preferredTime') || '',
           mensagem: formData.get('message') || ''
         }
       ]);
