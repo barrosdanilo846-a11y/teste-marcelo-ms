@@ -2,6 +2,43 @@ const SUPABASE_URL = 'https://ftwgxoifpkvpuuctnedg.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ0d2d4b2lmcGt2cHV1Y3RuZWRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNDc0NjEsImV4cCI6MjExMTcyMzQ2MX0.Axzzm7NwlnP8LiIFUIv36-MGp_biUfjj8mYHn_kkm6o';
 const supabaseCliente = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
+const SENHA_ADMIN = 'baseforte2026';
+
+function verificarAutenticacao() {
+  const container = document.querySelector('.container');
+  const loginScreen = document.getElementById('login-screen');
+
+  if (sessionStorage.getItem('admin_autenticado') === 'true') {
+    if (loginScreen) loginScreen.style.display = 'none';
+    if (container) container.style.display = 'block';
+    carregarAgendamentos();
+  } else {
+    if (container) container.style.display = 'none';
+    if (loginScreen) loginScreen.style.display = 'flex';
+    const senhaInput = document.getElementById('senha-input');
+    if (senhaInput) senhaInput.focus();
+  }
+}
+
+function verificarSenha(event) {
+  if (event) event.preventDefault();
+  const input = document.getElementById('senha-input');
+  const erro = document.getElementById('erro-senha');
+  const senha = input ? input.value : '';
+
+  if (senha === SENHA_ADMIN) {
+    sessionStorage.setItem('admin_autenticado', 'true');
+    if (erro) erro.textContent = '';
+    verificarAutenticacao();
+  } else {
+    if (erro) erro.textContent = 'Senha incorreta';
+    if (input) {
+      input.value = '';
+      input.focus();
+    }
+  }
+}
+
 let todosAgendamentos = [];
 
 async function carregarAgendamentos() {
@@ -118,4 +155,4 @@ function renderizarCards(dados) {
   lista.innerHTML = html;
 }
 
-carregarAgendamentos();
+verificarAutenticacao();
